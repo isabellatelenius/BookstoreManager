@@ -1,6 +1,8 @@
 ﻿<UserControl x:Class="BookstoreManager.Views.AuthorsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="#1E293B"
+FontWeight="Normal">
 
     <Grid Margin="24" IsEnabled="{Binding IsReady}">
 
