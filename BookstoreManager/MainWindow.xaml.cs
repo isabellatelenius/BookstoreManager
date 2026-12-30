@@ -1,33 +1,26 @@
 ﻿using System.Windows;
-using BookstoreManager.Data;
-using BookstoreManager.Models;
-using Microsoft.EntityFrameworkCore;
+using BookstoreManager.ViewModels;
 
 namespace BookstoreManager;
 
 public partial class MainWindow : Window
 {
+    private readonly MainViewModel _viewModel = new();
+
     public MainWindow()
     {
         InitializeComponent();
+
+        DataContext = _viewModel;
+
         Loaded += MainWindow_Loaded;
     }
 
     private async void MainWindow_Loaded(
         object sender, RoutedEventArgs e)
     {
-        try
-        {
-            await using var context = BookstoreContextFactory.Create();
+        Loaded -= MainWindow_Loaded;
 
-            var bookCount = await context.Set<Böcker>().CountAsync();
-
-            MessageBox.Show(
-                $"Database connection successful!\nBooks in catalogue: {bookCount}");
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Database connection failed: {ex.Message}");
-        }
+        await _viewModel.InitializeAsync();
     }
 }

@@ -1,12 +1,79 @@
 ﻿<Window x:Class="BookstoreManager.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:BookstoreManager"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:views="clr-namespace:BookstoreManager.Views"
+        Title="Bookstore Manager"
+        Height="800"
+        Width="1200"
+        MinHeight="650"
+        MinWidth="850"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        Foreground="#1E293B">
 
-    </Grid>
+    <Window.Resources>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#315C50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="AlternatingRowBackground"
+                    Value="#F8FAFC"/>
+            <Setter Property="RowHeight" Value="38"/>
+            <Setter Property="ColumnHeaderHeight" Value="40"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+        </Style>
+
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- Application header -->
+        <Border DockPanel.Dock="Top"
+                Background="#243D40"
+                Padding="26,20">
+
+            <TextBlock Text="Bookstore Manager"
+                       Foreground="White"
+                       FontSize="24"
+                       FontWeight="SemiBold"/>
+
+        </Border>
+
+        <!-- Application navigation -->
+        <TabControl Margin="16"
+                    Background="#F1F5F9"
+                    BorderThickness="0">
+
+            <TabItem Header="Inventory">
+
+                <views:InventoryView
+                    DataContext="{Binding Inventory}"/>
+
+            </TabItem>
+
+        </TabControl>
+
+    </DockPanel>
 </Window>

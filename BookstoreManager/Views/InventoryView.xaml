@@ -1,0 +1,146 @@
+﻿<UserControl x:Class="BookstoreManager.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="24" IsEnabled="{Binding IsReady}">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page heading -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Inventory"
+                       FontSize="30"
+                       FontWeight="SemiBold"/>
+
+            <TextBlock Text="Manage book stock across all stores."
+                       Foreground="#64748B"
+                       Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Store selection -->
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="8"
+                Padding="16"
+                Margin="0,0,0,16">
+
+            <StackPanel Orientation="Horizontal">
+
+                <TextBlock Text="Store"
+                           VerticalAlignment="Center"
+                           Margin="0,0,15,0"/>
+
+                <ComboBox Width="250"
+                          ItemsSource="{Binding Stores}"
+                          SelectedItem="{Binding SelectedStore}"
+                          DisplayMemberPath="Butiksnamn"/>
+
+                <Button Content="Load inventory"
+                        Command="{Binding LoadInventoryCommand}"
+                        Margin="12,0,0,0"/>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Inventory table -->
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Inventory}"
+                  SelectedItem="{Binding SelectedStock}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="ISBN"
+                                    Binding="{Binding Isbn}"
+                                    Width="170"/>
+
+                <DataGridTextColumn Header="Book title"
+                                    Binding="{Binding Title}"
+                                    Width="*"/>
+
+                <DataGridTextColumn Header="Quantity"
+                                    Binding="{Binding Quantity}"
+                                    Width="110"/>
+
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Inventory management -->
+        <Border Grid.Row="3"
+                Background="White"
+                CornerRadius="8"
+                Padding="16"
+                Margin="0,16,0,0">
+
+            <StackPanel>
+
+                <TextBlock Text="Manage stock"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,12"/>
+
+                <WrapPanel>
+
+                    <StackPanel Margin="0,0,16,12">
+
+                        <TextBlock Text="Select book from catalogue"
+                                   Margin="0,0,0,6"/>
+
+                        <ComboBox Width="300"
+                                  ItemsSource="{Binding Books}"
+                                  SelectedItem="{Binding SelectedBook}"
+                                  DisplayMemberPath="Titel"/>
+
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,16,12">
+
+                        <TextBlock Text="Quantity"
+                                   Margin="0,0,0,6"/>
+
+                        <TextBox Width="100"
+                                 Text="{Binding Quantity,
+                                 UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                </WrapPanel>
+
+                <WrapPanel>
+
+                    <Button Content="Add stock"
+                            Command="{Binding AddStockCommand}"
+                            Margin="0,0,10,0"/>
+
+                    <Button Content="Update quantity"
+                            Command="{Binding UpdateStockCommand}"
+                            Margin="0,0,10,0"/>
+
+                    <Button Content="Remove stock"
+                            Command="{Binding RemoveStockCommand}"
+                            Background="#B91C1C"/>
+
+                </WrapPanel>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Status message -->
+        <TextBlock Grid.Row="4"
+                   Text="{Binding Status}"
+                   TextWrapping="Wrap"
+                   Foreground="#475569"
+                   Margin="0,15,0,0"/>
+
+    </Grid>
+</UserControl>
