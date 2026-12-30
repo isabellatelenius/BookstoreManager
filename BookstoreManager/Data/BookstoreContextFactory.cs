@@ -4,6 +4,8 @@ namespace BookstoreManager.Data;
 
 public static class BookstoreContextFactory
 {
+
+    // Creates a database context using a configurable connection string.
     public static BookstoreContext Create()
     {
         var connectionString =

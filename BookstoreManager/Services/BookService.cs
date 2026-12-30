@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookstoreManager.Services;
 
+// Handles book catalogue operations and maintains relationships with authors, publishers and genres.
+
 public class BookService
 {
     // Retrieve books with related entities
