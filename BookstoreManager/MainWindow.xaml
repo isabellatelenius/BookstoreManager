@@ -80,6 +80,13 @@
 
             </TabItem>
 
+            <TabItem Header="Authors">
+
+                <views:AuthorsView
+            DataContext="{Binding Authors}"/>
+
+            </TabItem>
+
         </TabControl>
 
     </DockPanel>

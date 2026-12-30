@@ -1,0 +1,220 @@
+﻿using System.Windows;
+using BookstoreManager.Commands;
+using BookstoreManager.Models;
+using BookstoreManager.Services;
+
+namespace BookstoreManager.ViewModels;
+
+public class AuthorsViewModel : ViewModelBase
+{
+    private readonly AuthorService _service = new();
+
+    private List<Författare> _allAuthors = new();
+    private Författare? _selectedAuthor;
+
+    private string _firstName = "";
+    private string _lastName = "";
+    private DateTime? _birthDate;
+    private string _searchText = "";
+    private string _status = "Select an author or create a new one.";
+    private bool _isReady = true;
+
+    public List<Författare> Authors => _allAuthors
+        .Where(a => $"{a.Förnamn} {a.Efternamn}"
+            .Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    public Författare? SelectedAuthor
+    {
+        get => _selectedAuthor;
+        set
+        {
+            if (SetProperty(ref _selectedAuthor, value))
+            {
+                if (value != null)
+                {
+                    FirstName = value.Förnamn;
+                    LastName = value.Efternamn;
+
+                    BirthDate = value.Födelsedatum is DateOnly date
+                        ? date.ToDateTime(TimeOnly.MinValue)
+                        : null;
+
+                    Status = "Editing selected author.";
+                }
+                else
+                {
+                    ClearForm();
+                }
+            }
+        }
+    }
+
+    public string FirstName
+    {
+        get => _firstName;
+        set => SetProperty(ref _firstName, value);
+    }
+
+    public string LastName
+    {
+        get => _lastName;
+        set => SetProperty(ref _lastName, value);
+    }
+
+    public DateTime? BirthDate
+    {
+        get => _birthDate;
+        set => SetProperty(ref _birthDate, value);
+    }
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (SetProperty(ref _searchText, value))
+                OnPropertyChanged(nameof(Authors));
+        }
+    }
+
+    public string Status
+    {
+        get => _status;
+        set => SetProperty(ref _status, value);
+    }
+
+    public bool IsReady
+    {
+        get => _isReady;
+        set => SetProperty(ref _isReady, value);
+    }
+
+    public RelayCommand NewAuthorCommand { get; }
+    public AsyncRelayCommand SaveAuthorCommand { get; }
+    public AsyncRelayCommand DeleteAuthorCommand { get; }
+    public AsyncRelayCommand RefreshCommand { get; }
+
+    public AuthorsViewModel()
+    {
+        NewAuthorCommand = new(NewAuthor);
+
+        SaveAuthorCommand = new(
+            () => RunAsync(SaveAuthorAsync));
+
+        DeleteAuthorCommand = new(
+            () => RunAsync(DeleteAuthorAsync));
+
+        RefreshCommand = new(InitializeAsync);
+    }
+
+    public Task InitializeAsync()
+    {
+        return RunAsync(async () =>
+        {
+            await LoadAuthorsAsync();
+
+            NewAuthor();
+
+            Status = "Authors loaded.";
+        });
+    }
+
+    private async Task LoadAuthorsAsync()
+    {
+        _allAuthors = await _service.GetAuthorsAsync();
+
+        OnPropertyChanged(nameof(Authors));
+    }
+
+    private void NewAuthor()
+    {
+        SelectedAuthor = null;
+        ClearForm();
+
+        Status = "Enter details for a new author.";
+    }
+
+    private void ClearForm()
+    {
+        FirstName = "";
+        LastName = "";
+        BirthDate = null;
+    }
+
+    private async Task SaveAuthorAsync()
+    {
+        if (BirthDate == null)
+            throw new ArgumentException("Select a birth date.");
+
+        var birthDate = DateOnly.FromDateTime(BirthDate.Value);
+
+        bool isEditing = SelectedAuthor != null;
+
+        if (SelectedAuthor == null)
+        {
+            await _service.AddAuthorAsync(
+                FirstName, LastName, birthDate);
+        }
+        else
+        {
+            await _service.UpdateAuthorAsync(
+                SelectedAuthor.Id,
+                FirstName,
+                LastName,
+                birthDate);
+        }
+
+        await LoadAuthorsAsync();
+
+        NewAuthor();
+
+        Status = isEditing
+            ? "Author updated successfully."
+            : "Author added successfully.";
+    }
+
+    private async Task DeleteAuthorAsync()
+    {
+        if (SelectedAuthor == null)
+            throw new InvalidOperationException("Select an author.");
+
+        var result = MessageBox.Show(
+            $"Delete {SelectedAuthor.Förnamn} {SelectedAuthor.Efternamn}?",
+            "Confirm deletion",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        await _service.DeleteAuthorAsync(SelectedAuthor.Id);
+
+        await LoadAuthorsAsync();
+
+        NewAuthor();
+
+        Status = "Author deleted successfully.";
+    }
+
+    private async Task RunAsync(Func<Task> operation)
+    {
+        if (!IsReady)
+            return;
+
+        IsReady = false;
+
+        try
+        {
+            await operation();
+        }
+        catch (Exception ex)
+        {
+            Status = ex.Message;
+        }
+        finally
+        {
+            IsReady = true;
+        }
+    }
+}
