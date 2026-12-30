@@ -8,6 +8,7 @@ namespace BookstoreManager.ViewModels;
 public class AuthorsViewModel : ViewModelBase
 {
     private readonly AuthorService _service = new();
+    public event Func<Task>? AuthorsChanged;
 
     private List<Författare> _allAuthors = new();
     private Författare? _selectedAuthor;
@@ -172,6 +173,7 @@ public class AuthorsViewModel : ViewModelBase
         Status = isEditing
             ? "Author updated successfully."
             : "Author added successfully.";
+        await (AuthorsChanged?.Invoke() ?? Task.CompletedTask);
     }
 
     private async Task DeleteAuthorAsync()
@@ -195,6 +197,7 @@ public class AuthorsViewModel : ViewModelBase
         NewAuthor();
 
         Status = "Author deleted successfully.";
+        await (AuthorsChanged?.Invoke() ?? Task.CompletedTask);
     }
 
     private async Task RunAsync(Func<Task> operation)

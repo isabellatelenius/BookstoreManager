@@ -8,6 +8,13 @@ public class MainViewModel : ViewModelBase
 
     public AuthorsViewModel Authors { get; } = new();
 
+    public MainViewModel()
+    {
+        Books.CatalogueChanged += Inventory.RefreshCatalogueAsync;
+
+        Authors.AuthorsChanged += Books.RefreshAuthorsAsync;
+    }
+
     public async Task InitializeAsync()
     {
         await Inventory.InitializeAsync();

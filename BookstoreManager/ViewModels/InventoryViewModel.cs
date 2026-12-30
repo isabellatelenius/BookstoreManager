@@ -97,8 +97,7 @@ public class InventoryViewModel : ViewModelBase
 
     public InventoryViewModel()
     {
-        LoadInventoryCommand = new(
-            () => RunAsync(LoadInventoryAsync));
+        LoadInventoryCommand = new(RefreshCatalogueAsync);
 
         AddStockCommand = new(
             () => RunAsync(AddStockAsync));
@@ -109,6 +108,25 @@ public class InventoryViewModel : ViewModelBase
         RemoveStockCommand = new(
             () => RunAsync(RemoveStockAsync));
     }
+
+
+
+    public Task RefreshCatalogueAsync()
+    {
+        return RunAsync(async () =>
+        {
+            var selectedIsbn = SelectedBook?.Isbn13;
+
+            Books = await _service.GetBooksAsync();
+
+            SelectedBook = Books.FirstOrDefault(
+                b => b.Isbn13 == selectedIsbn);
+
+            if (SelectedStore != null)
+                await LoadInventoryAsync();
+        });
+    }
+
 
     public Task InitializeAsync()
     {

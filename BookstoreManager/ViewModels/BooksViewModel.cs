@@ -23,6 +23,10 @@ public class BooksViewModel : ViewModelBase
 {
     private readonly BookService _service = new();
 
+    public event Func<Task>? CatalogueChanged;
+
+
+
     private List<Böcker> _allBooks = new();
     private List<Förlag> _publishers = new();
     private List<Genrer> _genres = new();
@@ -176,6 +180,28 @@ public class BooksViewModel : ViewModelBase
         RefreshCommand = new(InitializeAsync);
     }
 
+
+    public Task RefreshAuthorsAsync()
+    {
+        return RunAsync(async () =>
+        {
+            var selectedIds = Authors
+                .Where(a => a.IsSelected)
+                .Select(a => a.Id)
+                .ToHashSet();
+
+            var authors = await _service.GetAuthorsAsync();
+
+            Authors = authors.Select(a => new AuthorChoice
+            {
+                Id = a.Id,
+                Name = $"{a.Förnamn} {a.Efternamn}",
+                IsSelected = selectedIds.Contains(a.Id)
+            }).ToList();
+        });
+    }
+
+
     public Task InitializeAsync()
     {
         return RunAsync(async () =>
@@ -299,6 +325,7 @@ public class BooksViewModel : ViewModelBase
         Status = isEditing
             ? "Book updated successfully."
             : "Book added successfully.";
+        await (CatalogueChanged?.Invoke() ?? Task.CompletedTask);
     }
 
     private async Task DeleteBookAsync()
@@ -322,6 +349,7 @@ public class BooksViewModel : ViewModelBase
         NewBook();
 
         Status = "Book deleted successfully.";
+        await (CatalogueChanged?.Invoke() ?? Task.CompletedTask);
     }
 
     private async Task RunAsync(Func<Task> operation)
