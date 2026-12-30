@@ -63,13 +63,20 @@
 
         <!-- Application navigation -->
         <TabControl Margin="16"
-                    Background="#F1F5F9"
-                    BorderThickness="0">
+            Background="#F1F5F9"
+            BorderThickness="0">
 
             <TabItem Header="Inventory">
 
                 <views:InventoryView
-                    DataContext="{Binding Inventory}"/>
+            DataContext="{Binding Inventory}"/>
+
+            </TabItem>
+
+            <TabItem Header="Books">
+
+                <views:BooksView
+            DataContext="{Binding Books}"/>
 
             </TabItem>
 

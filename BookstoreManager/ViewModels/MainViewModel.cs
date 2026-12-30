@@ -4,8 +4,11 @@ public class MainViewModel : ViewModelBase
 {
     public InventoryViewModel Inventory { get; } = new();
 
+    public BooksViewModel Books { get; } = new();
+
     public async Task InitializeAsync()
     {
         await Inventory.InitializeAsync();
+        await Books.InitializeAsync();
     }
 }
