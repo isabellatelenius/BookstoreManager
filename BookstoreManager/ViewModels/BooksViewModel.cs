@@ -358,14 +358,43 @@ public class BooksViewModel : ViewModelBase
             return;
 
         IsReady = false;
+        Status = "Working...";
 
         try
         {
             await operation();
         }
-        catch (Exception ex)
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            Status = "The changes could not be saved. " +
+                     "Check the entered values and related records.";
+        }
+        catch (ArgumentException ex)
         {
             Status = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            Status = ex.Message.Length <= 200
+                ? ex.Message
+                : "The operation could not be completed.";
+        }
+        catch (System.Data.Common.DbException ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            Status = "Could not communicate with the database. " +
+                     "Check the connection and try again.";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            Status = "An unexpected error occurred. Please try again.";
         }
         finally
         {
